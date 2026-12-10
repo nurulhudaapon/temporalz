@@ -11,7 +11,7 @@ const ZonedDateTime = @import("ZonedDateTime.zig");
 /// See: [Temporal.Instant](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant)
 const Instant = @This();
 
-_inner: *abi.c.Instant,
+inner: *abi.c.Instant,
 
 /// Units supported by Temporal.Instant (e.g., nanosecond, microsecond, millisecond, second, minute, hour).
 pub const Unit = t.Unit;
@@ -112,64 +112,64 @@ inline fn fromUtf8(text: []const u8) !Instant {
 ///
 /// See: [Temporal.Instant.add](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/add)
 pub fn add(self: Instant, duration: Duration) !Instant {
-    return wrapInstant(abi.c.temporal_Instant_add(self._inner, duration._inner));
+    return wrapInstant(abi.c.temporal_Instant_add(self.inner, duration.inner));
 }
 
 /// Returns a new Instant representing this instant moved backward by a given Duration.
 ///
 /// See: [Temporal.Instant.subtract](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/subtract)
 pub fn subtract(self: Instant, duration: Duration) !Instant {
-    return wrapInstant(abi.c.temporal_Instant_subtract(self._inner, duration._inner));
+    return wrapInstant(abi.c.temporal_Instant_subtract(self.inner, duration.inner));
 }
 
 /// Returns a Duration representing the difference from this instant until another instant.
 ///
 /// See: [Temporal.Instant.until](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/until)
 pub fn until(self: Instant, other: Instant, settings: DifferenceSettings) !Duration {
-    const ptr = (try abi.extractResult(abi.c.temporal_Instant_until(self._inner, other._inner, abi.to.diffsettings(settings)))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    const ptr = (try abi.extractResult(abi.c.temporal_Instant_until(self.inner, other.inner, abi.to.diffsettings(settings)))) orelse return abi.TemporalError.Generic;
+    return .{ .inner = ptr };
 }
 
 /// Returns a Duration representing the difference from another instant until this instant.
 ///
 /// See: [Temporal.Instant.since](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/since)
 pub fn since(self: Instant, other: Instant, settings: DifferenceSettings) !Duration {
-    const ptr = (try abi.extractResult(abi.c.temporal_Instant_since(self._inner, other._inner, abi.to.diffsettings(settings)))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    const ptr = (try abi.extractResult(abi.c.temporal_Instant_since(self.inner, other.inner, abi.to.diffsettings(settings)))) orelse return abi.TemporalError.Generic;
+    return .{ .inner = ptr };
 }
 
 /// Returns a new Instant rounded to the given unit.
 ///
 /// See: [Temporal.Instant.round](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/round)
 pub fn round(self: Instant, options: RoundingOptions) !Instant {
-    return wrapInstant(abi.c.temporal_Instant_round(self._inner, abi.to.roundingOpts(options)));
+    return wrapInstant(abi.c.temporal_Instant_round(self.inner, abi.to.roundingOpts(options)));
 }
 
 /// Compares two Instants, returning -1, 0, or 1 if the first is before, equal, or after the second.
 ///
 /// See: [Temporal.Instant.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/compare)
 pub fn compare(a: Instant, b: Instant) i8 {
-    return abi.c.temporal_Instant_compare(a._inner, b._inner);
+    return abi.c.temporal_Instant_compare(a.inner, b.inner);
 }
 
 /// Returns true if two Instants are equal (same epoch nanoseconds).
 ///
 /// See: [Temporal.Instant.equals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/equals)
 pub fn equals(a: Instant, b: Instant) bool {
-    return abi.c.temporal_Instant_equals(a._inner, b._inner);
+    return abi.c.temporal_Instant_equals(a.inner, b.inner);
 }
 
 /// Returns a string representing this instant in the RFC 9557 format, optionally using a time zone.
 ///
 /// See: [Temporal.Instant.toString](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/toString)
 pub fn toString(self: Instant, allocator: std.mem.Allocator, opts: ToStringOptions) ![]u8 {
-    const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz._inner) else abi.toTimeZoneOption(null);
+    const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz.inner) else abi.toTimeZoneOption(null);
     const rounding = optsToRounding(opts);
 
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const res = abi.c.temporal_Instant_to_ixdtf_string_with_compiled_data(self._inner, zone_opt, rounding, &write.inner);
+    const res = abi.c.temporal_Instant_to_ixdtf_string_with_compiled_data(self.inner, zone_opt, rounding, &write.inner);
     try handleVoidResult(res);
 
     return try write.toOwnedSlice();
@@ -177,13 +177,13 @@ pub fn toString(self: Instant, allocator: std.mem.Allocator, opts: ToStringOptio
 
 /// Convert to string using an explicit provider.
 fn toStringWithProvider(self: Instant, allocator: std.mem.Allocator, provider: *const abi.c.Provider, opts: ToStringOptions) ![]u8 {
-    const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz._inner) else abi.toTimeZoneOption(null);
+    const zone_opt = if (opts.time_zone) |tz| abi.toTimeZoneOption(tz.inner) else abi.toTimeZoneOption(null);
     const rounding = optsToRounding(opts);
 
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const res = abi.c.temporal_Instant_to_ixdtf_string_with_provider(self._inner, zone_opt, rounding, provider, &write.inner);
+    const res = abi.c.temporal_Instant_to_ixdtf_string_with_provider(self.inner, zone_opt, rounding, provider, &write.inner);
     try handleVoidResult(res);
 
     return try write.toOwnedSlice();
@@ -207,34 +207,34 @@ pub fn toLocaleString(self: Instant, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.Instant.toZonedDateTimeISO](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/toZonedDateTimeISO)
 pub fn toZonedDateTimeISO(self: Instant, zone: TimeZone) !ZonedDateTime {
-    const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso(self._inner, zone._inner))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso(self.inner, zone.inner))) orelse return abi.TemporalError.Generic;
+    return .{ .inner = ptr };
 }
 
 /// Convert to ZonedDateTime using an explicit provider.
 fn toZonedDateTimeIsoWithProvider(self: Instant, zone: TimeZone, provider: *const abi.c.Provider) !ZonedDateTime {
-    const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso_with_provider(self._inner, zone._inner, provider))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    const ptr = (try abi.extractResult(abi.c.temporal_Instant_to_zoned_date_time_iso_with_provider(self.inner, zone.inner, provider))) orelse return abi.TemporalError.Generic;
+    return .{ .inner = ptr };
 }
 
 /// Clone the underlying instant.
 fn clone(self: Instant) Instant {
-    const ptr = abi.c.temporal_Instant_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_Instant_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Returns the number of milliseconds since the Unix epoch for this instant.
 ///
 /// See: [Temporal.Instant.epochMilliseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/epochMilliseconds)
 pub fn epochMilliseconds(self: Instant) i64 {
-    return abi.c.temporal_Instant_epoch_milliseconds(self._inner);
+    return abi.c.temporal_Instant_epoch_milliseconds(self.inner);
 }
 
 /// Returns the number of nanoseconds since the Unix epoch for this instant.
 ///
 /// See: [Temporal.Instant.epochNanoseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant/epochNanoseconds)
 pub fn epochNanoseconds(self: Instant) i128 {
-    return abi.fromI128Nanoseconds(abi.c.temporal_Instant_epoch_nanoseconds(self._inner));
+    return abi.fromI128Nanoseconds(abi.c.temporal_Instant_epoch_nanoseconds(self.inner));
 }
 
 /// Throws an error; valueOf() is not supported for Instant.
@@ -247,13 +247,13 @@ pub fn valueOf(self: Instant) !void {
 
 /// Deinitialize the Instant, freeing underlying resources.
 pub fn deinit(self: Instant) void {
-    abi.c.temporal_Instant_destroy(self._inner);
+    abi.c.temporal_Instant_destroy(self.inner);
 }
 
 fn wrapInstant(res: anytype) !Instant {
     const ptr = (try abi.extractResult(res)) orelse return abi.TemporalError.Generic;
     return .{
-        ._inner = ptr,
+        .inner = ptr,
     };
 }
 

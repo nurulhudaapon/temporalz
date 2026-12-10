@@ -1,6 +1,6 @@
 const std = @import("std");
 
-pub const c = @import("libtemporal").c;
+pub const c = @import("libtemporal");
 
 pub const to_string_rounding_options_auto: c.ToStringRoundingOptions = .{
     .precision = .{ .is_minute = false, .precision = toOption(c.OptionU8, null) },
@@ -212,8 +212,8 @@ fn toTimeZoneOptionField(fields: anytype, comptime name: []const u8) c.TimeZone_
 
     const value = @field(fields, name);
     const maybe_time_zone = switch (@typeInfo(@TypeOf(value))) {
-        .optional => if (value) |payload| payload._inner else null,
-        else => value._inner,
+        .optional => if (value) |payload| payload.inner else null,
+        else => value.inner,
     };
     return toOption(c.TimeZone_option, maybe_time_zone);
 }
@@ -435,7 +435,7 @@ pub const to = struct {
         };
     }
     pub fn toTimeZone(val: anytype) c.TimeZone {
-        return val._inner;
+        return val.inner;
     }
 
     pub fn toDisambiguation(d: anytype) c.Disambiguation {
@@ -560,7 +560,7 @@ pub const to = struct {
     }
 
     pub fn tz(self: ins.TimeZone) c.TimeZone {
-        return self._inner;
+        return self.inner;
     }
 
     pub fn partialdur(self: dur.PartialDuration) c.PartialDuration {
@@ -580,9 +580,9 @@ pub const to = struct {
 
     pub fn durRelativeTo(self: dur.RelativeTo) c.RelativeTo {
         switch (self) {
-            .plain_date => |pd| return .{ .date = pd._inner },
-            .zoned_date_time => |zdt| return .{ .zoned = zdt._inner },
-            .plain_date_time => |pdt| return .{ .date = (pdt.toPlainDate() catch unreachable)._inner },
+            .plain_date => |pd| return .{ .date = pd.inner },
+            .zoned_date_time => |zdt| return .{ .zoned = zdt.inner },
+            .plain_date_time => |pdt| return .{ .date = (pdt.toPlainDate() catch unreachable).inner },
         }
     }
 

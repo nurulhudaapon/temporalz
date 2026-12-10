@@ -12,7 +12,7 @@ const Duration = @import("Duration.zig");
 /// See: [Temporal.PlainYearMonth](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth)
 const PlainYearMonth = @This();
 
-_inner: *abi.c.PlainYearMonth,
+inner: *abi.c.PlainYearMonth,
 
 // Import types from temporal.zig
 pub const Unit = t.Unit;
@@ -64,7 +64,7 @@ pub const Fields = struct {
 fn wrapPlainYearMonth(result: anytype) !PlainYearMonth {
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
 
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Creates a new PlainYearMonth from the given year, month, and optional calendar.
@@ -127,14 +127,14 @@ fn fromUtf16(utf16: []const u16) !PlainYearMonth {
 ///
 /// See: [Temporal.PlainYearMonth.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/compare)
 pub fn compare(a: PlainYearMonth, b: PlainYearMonth) i8 {
-    return abi.c.temporal_PlainYearMonth_compare(a._inner, b._inner);
+    return abi.c.temporal_PlainYearMonth_compare(a.inner, b.inner);
 }
 
 /// Returns true if this PlainYearMonth is equal to another (same ISO date and calendar).
 ///
 /// See: [Temporal.PlainYearMonth.equals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/equals)
 pub fn equals(self: PlainYearMonth, other: PlainYearMonth) bool {
-    return abi.c.temporal_PlainYearMonth_equals(self._inner, other._inner);
+    return abi.c.temporal_PlainYearMonth_equals(self.inner, other.inner);
 }
 
 // Arithmetic
@@ -148,7 +148,7 @@ pub fn add(self: PlainYearMonth, duration: Duration) !PlainYearMonth {
 /// Returns a new PlainYearMonth moved forward by the given duration, with options.
 pub fn addWithOptions(self: PlainYearMonth, duration: Duration, options: ArithmeticOptions) !PlainYearMonth {
     const overflow = abi.to.toArithmeticOverflow(options.overflow orelse .constrain);
-    return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_add(self._inner, duration._inner, overflow));
+    return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_add(self.inner, duration.inner, overflow));
 }
 
 /// Returns a new PlainYearMonth moved backward by the given duration.
@@ -161,7 +161,7 @@ pub fn subtract(self: PlainYearMonth, duration: Duration) !PlainYearMonth {
 /// Returns a new PlainYearMonth moved backward by the given duration, with options.
 pub fn subtractWithOptions(self: PlainYearMonth, duration: Duration, options: ArithmeticOptions) !PlainYearMonth {
     const overflow = abi.to.toArithmeticOverflow(options.overflow orelse .constrain);
-    return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_subtract(self._inner, duration._inner, overflow));
+    return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_subtract(self.inner, duration.inner, overflow));
 }
 
 /// Returns the duration from this PlainYearMonth to another.
@@ -169,9 +169,9 @@ pub fn subtractWithOptions(self: PlainYearMonth, duration: Duration, options: Ar
 /// See: [Temporal.PlainYearMonth.until](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/until)
 pub fn until(self: PlainYearMonth, other: PlainYearMonth, options: DifferenceSettings) !Duration {
     const settings = abi.to.diffsettings(options);
-    const result = abi.c.temporal_PlainYearMonth_until(self._inner, other._inner, settings);
+    const result = abi.c.temporal_PlainYearMonth_until(self.inner, other.inner, settings);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns the duration from another PlainYearMonth to this one.
@@ -179,9 +179,9 @@ pub fn until(self: PlainYearMonth, other: PlainYearMonth, options: DifferenceSet
 /// See: [Temporal.PlainYearMonth.since](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/since)
 pub fn since(self: PlainYearMonth, other: PlainYearMonth, options: DifferenceSettings) !Duration {
     const settings = abi.to.diffsettings(options);
-    const result = abi.c.temporal_PlainYearMonth_since(self._inner, other._inner, settings);
+    const result = abi.c.temporal_PlainYearMonth_since(self.inner, other.inner, settings);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 // Property accessors
@@ -189,7 +189,7 @@ pub fn since(self: PlainYearMonth, other: PlainYearMonth, options: DifferenceSet
 ///
 /// See: [Temporal.PlainYearMonth.calendarId](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/calendarId)
 pub fn calendarId(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 {
-    const calendar_ptr = abi.c.temporal_PlainYearMonth_calendar(self._inner) orelse return error.TemporalError;
+    const calendar_ptr = abi.c.temporal_PlainYearMonth_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
     return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
 }
@@ -198,14 +198,14 @@ pub fn calendarId(self: PlainYearMonth, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.PlainYearMonth.year](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/year)
 pub fn year(self: PlainYearMonth) i32 {
-    return abi.c.temporal_PlainYearMonth_year(self._inner);
+    return abi.c.temporal_PlainYearMonth_year(self.inner);
 }
 
 /// Returns the 1-based month index in the year of this year-month.
 ///
 /// See: [Temporal.PlainYearMonth.month](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/month)
 pub fn month(self: PlainYearMonth) u8 {
-    return abi.c.temporal_PlainYearMonth_month(self._inner);
+    return abi.c.temporal_PlainYearMonth_month(self.inner);
 }
 
 /// Returns the calendar-specific string representing the month of this year-month.
@@ -215,7 +215,7 @@ pub fn monthCode(self: PlainYearMonth, allocator: std.mem.Allocator) ![]const u8
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    abi.c.temporal_PlainYearMonth_month_code(self._inner, &write.inner);
+    abi.c.temporal_PlainYearMonth_month_code(self.inner, &write.inner);
     return try write.toOwnedSlice();
 }
 
@@ -223,28 +223,28 @@ pub fn monthCode(self: PlainYearMonth, allocator: std.mem.Allocator) ![]const u8
 ///
 /// See: [Temporal.PlainYearMonth.daysInMonth](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/daysInMonth)
 pub fn daysInMonth(self: PlainYearMonth) u16 {
-    return abi.c.temporal_PlainYearMonth_days_in_month(self._inner);
+    return abi.c.temporal_PlainYearMonth_days_in_month(self.inner);
 }
 
 /// Returns the number of days in the year of this year-month.
 ///
 /// See: [Temporal.PlainYearMonth.daysInYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/daysInYear)
 pub fn daysInYear(self: PlainYearMonth) u16 {
-    return abi.c.temporal_PlainYearMonth_days_in_year(self._inner);
+    return abi.c.temporal_PlainYearMonth_days_in_year(self.inner);
 }
 
 /// Returns the number of months in the year of this year-month.
 ///
 /// See: [Temporal.PlainYearMonth.monthsInYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/monthsInYear)
 pub fn monthsInYear(self: PlainYearMonth) u16 {
-    return abi.c.temporal_PlainYearMonth_months_in_year(self._inner);
+    return abi.c.temporal_PlainYearMonth_months_in_year(self.inner);
 }
 
 /// Returns true if this year-month is in a leap year.
 ///
 /// See: [Temporal.PlainYearMonth.inLeapYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/inLeapYear)
 pub fn inLeapYear(self: PlainYearMonth) bool {
-    return abi.c.temporal_PlainYearMonth_in_leap_year(self._inner);
+    return abi.c.temporal_PlainYearMonth_in_leap_year(self.inner);
 }
 
 /// Returns the calendar-specific era of this year-month, or null if not applicable.
@@ -254,7 +254,7 @@ pub fn era(self: PlainYearMonth, allocator: std.mem.Allocator) !?[]const u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    abi.c.temporal_PlainYearMonth_era(self._inner, &write.inner);
+    abi.c.temporal_PlainYearMonth_era(self.inner, &write.inner);
     const result = try write.toOwnedSlice();
     if (result.len == 0) return null;
     return result;
@@ -264,14 +264,14 @@ pub fn era(self: PlainYearMonth, allocator: std.mem.Allocator) !?[]const u8 {
 ///
 /// See: [Temporal.PlainYearMonth.eraYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/eraYear)
 pub fn eraYear(self: PlainYearMonth) ?i32 {
-    const result = abi.c.temporal_PlainYearMonth_era_year(self._inner);
+    const result = abi.c.temporal_PlainYearMonth_era_year(self.inner);
     if (!result.is_ok) return null;
     return result.unnamed_0.ok;
 }
 
 /// Returns the reference day used to interpret this year-month in its calendar.
 pub fn referenceDay(self: PlainYearMonth) u8 {
-    return abi.c.temporal_PlainYearMonth_reference_day(self._inner);
+    return abi.c.temporal_PlainYearMonth_reference_day(self.inner);
 }
 
 // Modification
@@ -280,7 +280,7 @@ pub fn referenceDay(self: PlainYearMonth) u8 {
 /// See: [Temporal.PlainYearMonth.with](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainYearMonth/with)
 pub fn with(self: PlainYearMonth, options: WithOptions) !PlainYearMonth {
     return wrapPlainYearMonth(abi.c.temporal_PlainYearMonth_with(
-        self._inner,
+        self.inner,
         try abi.toPartialDate(options),
         abi.toOverflowOption(options.overflow orelse .constrain),
     ));
@@ -306,10 +306,10 @@ pub fn toPlainDate(self: PlainYearMonth, day: u8) !PlainDate {
         },
     };
 
-    const result = abi.c.temporal_PlainYearMonth_to_plain_date(self._inner, partial_date);
+    const result = abi.c.temporal_PlainYearMonth_to_plain_date(self.inner, partial_date);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
 
-    return PlainDate{ ._inner = ptr };
+    return PlainDate{ .inner = ptr };
 }
 
 // String conversions
@@ -328,7 +328,7 @@ pub fn toStringWithOptions(self: PlainYearMonth, allocator: std.mem.Allocator, o
     defer write.deinit();
 
     const display = abi.to.calendarDisplay(options.calendar_display orelse .auto);
-    abi.c.temporal_PlainYearMonth_to_ixdtf_string(self._inner, display, &write.inner);
+    abi.c.temporal_PlainYearMonth_to_ixdtf_string(self.inner, display, &write.inner);
 
     return try write.toOwnedSlice();
 }
@@ -356,13 +356,13 @@ pub fn valueOf(self: PlainYearMonth) !void {
 }
 
 fn clone(self: PlainYearMonth) PlainYearMonth {
-    const ptr = abi.c.temporal_PlainYearMonth_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_PlainYearMonth_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Frees resources associated with this PlainYearMonth.
 pub fn deinit(self: PlainYearMonth) void {
-    abi.c.temporal_PlainYearMonth_destroy(self._inner);
+    abi.c.temporal_PlainYearMonth_destroy(self.inner);
 }
 
 test init {

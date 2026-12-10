@@ -153,14 +153,14 @@ pub const ToStringRoundingOptions = struct {
 /// ## TimeZone
 /// Time zone identifier for Temporal operations.
 pub const TimeZone = struct {
-    _inner: abi.c.TimeZone,
+    inner: abi.c.TimeZone,
 
     /// Initialize a TimeZone from an identifier string (IANA or offset).
     pub fn init(id: []const u8) !TimeZone {
         const view = abi.toDiplomatStringView(id);
         const result = abi.c.temporal_TimeZone_try_from_str(view);
         const time_zone = try abi.extractResult(result);
-        return .{ ._inner = time_zone };
+        return .{ .inner = time_zone };
     }
 
     /// Initialize a TimeZone from an IANA identifier string.
@@ -168,7 +168,7 @@ pub const TimeZone = struct {
         const view = abi.toDiplomatStringView(id);
         const result = abi.c.temporal_TimeZone_try_from_identifier_str(view);
         const time_zone = try abi.extractResult(result);
-        return .{ ._inner = time_zone };
+        return .{ .inner = time_zone };
     }
 
     /// Initialize a TimeZone from a UTC offset string (e.g. "+05:00").
@@ -176,31 +176,31 @@ pub const TimeZone = struct {
         const view = abi.toDiplomatStringView(offset);
         const result = abi.c.temporal_TimeZone_try_from_offset_str(view);
         const time_zone = try abi.extractResult(result);
-        return .{ ._inner = time_zone };
+        return .{ .inner = time_zone };
     }
 
     /// Returns the UTC time zone.
     pub fn utc() TimeZone {
-        return .{ ._inner = abi.c.temporal_TimeZone_utc() };
+        return .{ .inner = abi.c.temporal_TimeZone_utc() };
     }
 
     /// Returns the zero-offset (+00:00) time zone.
     pub fn zero() TimeZone {
-        return .{ ._inner = abi.c.temporal_TimeZone_zero() };
+        return .{ .inner = abi.c.temporal_TimeZone_zero() };
     }
 
     /// Returns the primary identifier for this time zone (e.g. links resolve to canonical IANA ids).
     pub fn primaryIdentifier(self: TimeZone) !TimeZone {
-        const result = abi.c.temporal_TimeZone_primary_identifier(self._inner);
+        const result = abi.c.temporal_TimeZone_primary_identifier(self.inner);
         const time_zone = try abi.extractResult(result);
-        return .{ ._inner = time_zone };
+        return .{ .inner = time_zone };
     }
 
     /// Returns the string identifier for this time zone.
     pub fn identifier(self: TimeZone, allocator: std.mem.Allocator) ![]u8 {
         var write = abi.DiplomatWrite.init(allocator);
         defer write.deinit();
-        abi.c.temporal_TimeZone_identifier(self._inner, &write.inner);
+        abi.c.temporal_TimeZone_identifier(self.inner, &write.inner);
         return try write.toOwnedSlice();
     }
 };
@@ -796,8 +796,8 @@ fn assertDecls(comptime T: type, checks: anytype) !void {
 
         // Check fields (properties)
         inline for (struct_info.field_names) |field_name| {
-            // Allow internal fields (starting with underscore)
-            if (comptime std.mem.startsWith(u8, field_name, "_")) continue;
+            // Allow the wrapped temporal_capi object
+            if (comptime std.mem.eql(u8, field_name, "inner")) continue;
 
             var found = false;
             inline for (checks) |check| {

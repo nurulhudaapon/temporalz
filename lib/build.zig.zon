@@ -7,6 +7,8 @@
             .url = "git+https://github.com/boa-dev/temporal?ref=main#acf6a5c86a1cb5dfc78748d71f86d29c648fb83e",
             .hash = "temporal_rs-0.2.6-__8AAEa-AQDuqwveKPzL8QWFcQ6N56O9RNuNmY6aJrE6",
             .version = "0.2.6",
+            // Only the C headers, for `zig build bindings`.
+            .lazy = true,
             .paths = .{
                 "LICENSE-Apache",
                 "LICENSE-MIT",
@@ -16,6 +18,14 @@
         .build_crab = .{
             .url = "git+https://github.com/nurulhudaapon/build.crab?ref=zig-0.18#abb93b498fa3ff495a4cf4ff92154b85c6fcdbd9",
             .hash = "build_crab-0.3.0-U0id_6-jAAAbgWjF9j7jrt5ctaZlNSd7oCwbo-DlMmkG",
+            // Only needed with `-Dbuild-rust` or a target without a prebuilt.
+            .lazy = true,
+        },
+        .translate_c = .{
+            .url = "git+https://codeberg.org/ziglang/translate-c#5a430f45aab7827ee70e6b521973e10a5587e2dd",
+            .hash = "translate_c-3.0.0-dev.4-Q_BUWhNrBwAOLAJCrS9NcYuoWH5OOwXPrc-KSyC4uYEZ",
+            // Only for `zig build bindings`.
+            .lazy = true,
         },
         .@"aarch64-ios" = .{
             .url = "https://github.com/nurulhudaapon/temporalz/releases/download/v0.2.6/aarch64-ios.tar.gz",
@@ -147,8 +157,7 @@
     .paths = .{
         "build.zig",
         "build.zig.zon",
-        "targets.zon",
-        "targets.zig",
+        "tools",
         "src",
     },
 }

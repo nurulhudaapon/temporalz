@@ -15,7 +15,7 @@ const Duration = @import("Duration.zig");
 const PlainDateTime = @This();
 
 /// Internal pointer to the underlying C PlainDateTime object.
-_inner: *abi.c.PlainDateTime,
+inner: *abi.c.PlainDateTime,
 
 /// Units used for date and time calculations.
 pub const Unit = t.Unit;
@@ -252,12 +252,12 @@ fn fromUtf16(utf16: []const u16) !PlainDateTime {
 
 /// Compares two PlainDateTime objects. Returns -1, 0, or 1.
 pub fn compare(a: PlainDateTime, b: PlainDateTime) i8 {
-    return abi.c.temporal_PlainDateTime_compare(a._inner, b._inner);
+    return abi.c.temporal_PlainDateTime_compare(a.inner, b.inner);
 }
 
 /// Returns true if two PlainDateTime objects represent the same date and time.
 pub fn equals(self: PlainDateTime, other: PlainDateTime) bool {
-    return abi.c.temporal_PlainDateTime_equals(self._inner, other._inner);
+    return abi.c.temporal_PlainDateTime_equals(self.inner, other.inner);
 }
 
 /// Returns a new PlainDateTime by adding a Duration to this date-time.
@@ -269,7 +269,7 @@ pub fn add(self: PlainDateTime, duration: Duration) !PlainDateTime {
 ///
 /// See: [Temporal.PlainDateTime.add](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime/add)
 pub fn addWithOptions(self: PlainDateTime, duration: Duration, options: ArithmeticOptions) !PlainDateTime {
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_add(self._inner, duration._inner, abi.toOverflowOption(options.overflow orelse .constrain)));
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_add(self.inner, duration.inner, abi.toOverflowOption(options.overflow orelse .constrain)));
 }
 
 /// Returns a new PlainDateTime by subtracting a Duration from this date-time.
@@ -281,98 +281,98 @@ pub fn subtract(self: PlainDateTime, duration: Duration) !PlainDateTime {
 ///
 /// See: [Temporal.PlainDateTime.subtract](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime/subtract)
 pub fn subtractWithOptions(self: PlainDateTime, duration: Duration, options: ArithmeticOptions) !PlainDateTime {
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_subtract(self._inner, duration._inner, abi.toOverflowOption(options.overflow orelse .constrain)));
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_subtract(self.inner, duration.inner, abi.toOverflowOption(options.overflow orelse .constrain)));
 }
 
 /// Returns the Duration until another PlainDateTime, according to the given settings.
 pub fn until(self: PlainDateTime, other: PlainDateTime, options: DifferenceSettings) !Duration {
-    const result = abi.c.temporal_PlainDateTime_until(self._inner, other._inner, abi.to.diffsettings(options));
+    const result = abi.c.temporal_PlainDateTime_until(self.inner, other.inner, abi.to.diffsettings(options));
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns the Duration since another PlainDateTime, according to the given settings.
 pub fn since(self: PlainDateTime, other: PlainDateTime, options: DifferenceSettings) !Duration {
-    const result = abi.c.temporal_PlainDateTime_since(self._inner, other._inner, abi.to.diffsettings(options));
+    const result = abi.c.temporal_PlainDateTime_since(self.inner, other.inner, abi.to.diffsettings(options));
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns a new PlainDateTime rounded according to the given options.
 pub fn round(self: PlainDateTime, options: RoundOptions) !PlainDateTime {
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_round(self._inner, abi.to.roundingOpts(options)));
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_round(self.inner, abi.to.roundingOpts(options)));
 }
 
 /// Returns the calendar identifier for this date-time.
 pub fn calendarId(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
-    const calendar_ptr = abi.c.temporal_PlainDateTime_calendar(self._inner) orelse return error.TemporalError;
+    const calendar_ptr = abi.c.temporal_PlainDateTime_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
     return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
 }
 
 /// Returns the day of the month (1-31).
 pub fn day(self: PlainDateTime) u8 {
-    return abi.c.temporal_PlainDateTime_day(self._inner);
+    return abi.c.temporal_PlainDateTime_day(self.inner);
 }
 
 /// Returns the day of the week (1 = Monday, 7 = Sunday).
 pub fn dayOfWeek(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_day_of_week(self._inner);
+    return abi.c.temporal_PlainDateTime_day_of_week(self.inner);
 }
 
 /// Returns the day of the year (1-366).
 pub fn dayOfYear(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_day_of_year(self._inner);
+    return abi.c.temporal_PlainDateTime_day_of_year(self.inner);
 }
 
 /// Returns the number of days in the month for this date-time.
 pub fn daysInMonth(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_days_in_month(self._inner);
+    return abi.c.temporal_PlainDateTime_days_in_month(self.inner);
 }
 
 /// Returns the number of days in the week for this date-time.
 pub fn daysInWeek(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_days_in_week(self._inner);
+    return abi.c.temporal_PlainDateTime_days_in_week(self.inner);
 }
 
 /// Returns the number of days in the year for this date-time.
 pub fn daysInYear(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_days_in_year(self._inner);
+    return abi.c.temporal_PlainDateTime_days_in_year(self.inner);
 }
 
 /// Returns the month (1-12).
 pub fn month(self: PlainDateTime) u8 {
-    return abi.c.temporal_PlainDateTime_month(self._inner);
+    return abi.c.temporal_PlainDateTime_month(self.inner);
 }
 
 /// Returns the month code (e.g., "M03").
 pub fn monthCode(self: PlainDateTime, allocator: std.mem.Allocator) ![]u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
-    abi.c.temporal_PlainDateTime_month_code(self._inner, &write.inner);
+    abi.c.temporal_PlainDateTime_month_code(self.inner, &write.inner);
     return try write.toOwnedSlice();
 }
 
 /// Returns the number of months in the year for this date-time.
 pub fn monthsInYear(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_months_in_year(self._inner);
+    return abi.c.temporal_PlainDateTime_months_in_year(self.inner);
 }
 
 /// Returns the year.
 pub fn year(self: PlainDateTime) i32 {
-    return abi.c.temporal_PlainDateTime_year(self._inner);
+    return abi.c.temporal_PlainDateTime_year(self.inner);
 }
 
 /// Returns true if the year is a leap year.
 pub fn inLeapYear(self: PlainDateTime) bool {
-    return abi.c.temporal_PlainDateTime_in_leap_year(self._inner);
+    return abi.c.temporal_PlainDateTime_in_leap_year(self.inner);
 }
 
 /// Returns the era for this date-time, if any.
 pub fn era(self: PlainDateTime, allocator: std.mem.Allocator) !?[]u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
-    abi.c.temporal_PlainDateTime_era(self._inner, &write.inner);
+    abi.c.temporal_PlainDateTime_era(self.inner, &write.inner);
     const result = try write.toOwnedSlice();
     if (result.len == 0) {
         allocator.free(result);
@@ -383,53 +383,53 @@ pub fn era(self: PlainDateTime, allocator: std.mem.Allocator) !?[]u8 {
 
 /// Returns the era year for this date-time, if any.
 pub fn eraYear(self: PlainDateTime) !?i32 {
-    const result = abi.c.temporal_PlainDateTime_era_year(self._inner);
+    const result = abi.c.temporal_PlainDateTime_era_year(self.inner);
     if (!result.is_ok) return null;
     return result.unnamed_0.ok;
 }
 
 /// Returns the week of the year for this date-time, if any.
 pub fn weekOfYear(self: PlainDateTime) !?u16 {
-    const result = abi.c.temporal_PlainDateTime_week_of_year(self._inner);
+    const result = abi.c.temporal_PlainDateTime_week_of_year(self.inner);
     if (!result.is_ok) return null;
     return result.unnamed_0.ok;
 }
 
 /// Returns the year of the week for this date-time, if any.
 pub fn yearOfWeek(self: PlainDateTime) !?i32 {
-    const result = abi.c.temporal_PlainDateTime_year_of_week(self._inner);
+    const result = abi.c.temporal_PlainDateTime_year_of_week(self.inner);
     if (!result.is_ok) return null;
     return result.unnamed_0.ok;
 }
 
 /// Returns the hour (0-23).
 pub fn hour(self: PlainDateTime) u8 {
-    return abi.c.temporal_PlainDateTime_hour(self._inner);
+    return abi.c.temporal_PlainDateTime_hour(self.inner);
 }
 
 /// Returns the minute (0-59).
 pub fn minute(self: PlainDateTime) u8 {
-    return abi.c.temporal_PlainDateTime_minute(self._inner);
+    return abi.c.temporal_PlainDateTime_minute(self.inner);
 }
 
 /// Returns the second (0-59).
 pub fn second(self: PlainDateTime) u8 {
-    return abi.c.temporal_PlainDateTime_second(self._inner);
+    return abi.c.temporal_PlainDateTime_second(self.inner);
 }
 
 /// Returns the millisecond (0-999).
 pub fn millisecond(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_millisecond(self._inner);
+    return abi.c.temporal_PlainDateTime_millisecond(self.inner);
 }
 
 /// Returns the microsecond (0-999).
 pub fn microsecond(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_microsecond(self._inner);
+    return abi.c.temporal_PlainDateTime_microsecond(self.inner);
 }
 
 /// Returns the nanosecond (0-999).
 pub fn nanosecond(self: PlainDateTime) u16 {
-    return abi.c.temporal_PlainDateTime_nanosecond(self._inner);
+    return abi.c.temporal_PlainDateTime_nanosecond(self.inner);
 }
 
 /// Returns a new PlainDateTime with some fields replaced.
@@ -439,7 +439,7 @@ pub fn with(self: PlainDateTime, partial: WithOptions) !PlainDateTime {
         .time = abi.toPartialTime(partial),
     };
     return wrapPlainDateTime(abi.c.temporal_PlainDateTime_with(
-        self._inner,
+        self.inner,
         partial_dt,
         abi.toOverflowOption(partial.overflow orelse .constrain),
     ));
@@ -450,28 +450,28 @@ pub fn withCalendar(self: PlainDateTime, calendar: []const u8) !PlainDateTime {
     const cal_view = abi.toDiplomatStringView(calendar);
     const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
     const cal_kind = try abi.extractResult(cal_result);
-    const ptr = abi.c.temporal_PlainDateTime_with_calendar(self._inner, cal_kind) orelse return abi.TemporalError.Generic;
+    const ptr = abi.c.temporal_PlainDateTime_with_calendar(self.inner, cal_kind) orelse return abi.TemporalError.Generic;
 
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns a new PlainDateTime with the time fields replaced by the given PlainTime (or zeroed if null).
 pub fn withPlainTime(self: PlainDateTime, time: ?PlainTime) !PlainDateTime {
-    const time_ptr = if (time) |tt| tt._inner else null;
-    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_with_time(self._inner, time_ptr));
+    const time_ptr = if (time) |tt| tt.inner else null;
+    return wrapPlainDateTime(abi.c.temporal_PlainDateTime_with_time(self.inner, time_ptr));
 }
 
 /// Returns a PlainDate representing the date part of this PlainDateTime.
 pub fn toPlainDate(self: PlainDateTime) !PlainDate {
-    const ptr = abi.c.temporal_PlainDateTime_to_plain_date(self._inner) orelse return error.TemporalError;
+    const ptr = abi.c.temporal_PlainDateTime_to_plain_date(self.inner) orelse return error.TemporalError;
 
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns a PlainTime representing the time part of this PlainDateTime.
 pub fn toPlainTime(self: PlainDateTime) !PlainTime {
-    const ptr = abi.c.temporal_PlainDateTime_to_plain_time(self._inner) orelse return error.TemporalError;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_PlainDateTime_to_plain_time(self.inner) orelse return error.TemporalError;
+    return .{ .inner = ptr };
 }
 
 /// Returns a ZonedDateTime by combining this date-time with a time zone.
@@ -481,12 +481,12 @@ pub fn toZonedDateTime(self: PlainDateTime, options: ToZonedDateTimeOptions) !Zo
     const time_zone = try abi.extractResult(tz_result);
 
     const ptr = (try abi.extractResult(abi.c.temporal_PlainDateTime_to_zoned_date_time(
-        self._inner,
+        self.inner,
         time_zone,
         abi.to.toDisambiguation(options.disambiguation),
     ))) orelse return abi.TemporalError.Generic;
 
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns a string representation of the date-time.
@@ -504,7 +504,7 @@ pub fn toString(self: PlainDateTime, allocator: std.mem.Allocator, options: ToSt
     } else @intCast(abi.c.DisplayCalendar_Auto);
 
     const result = abi.c.temporal_PlainDateTime_to_ixdtf_string(
-        self._inner,
+        self.inner,
         rounding_options,
         display_cal,
         &write.inner,
@@ -533,19 +533,19 @@ pub fn valueOf(self: PlainDateTime) !void {
 
 /// Returns a clone of this PlainDateTime.
 fn clone(self: PlainDateTime) PlainDateTime {
-    const ptr = abi.c.temporal_PlainDateTime_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_PlainDateTime_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Frees resources associated with this PlainDateTime.
 pub fn deinit(self: PlainDateTime) void {
-    abi.c.temporal_PlainDateTime_destroy(self._inner);
+    abi.c.temporal_PlainDateTime_destroy(self.inner);
 }
 
 /// Internal: Wraps a result as a PlainDateTime.
 fn wrapPlainDateTime(res: anytype) !PlainDateTime {
     const ptr = (try abi.extractResult(res)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 test init {

@@ -4,3 +4,4 @@ zig-pkg
 target
 
 .tool-versions
+.DS_Store

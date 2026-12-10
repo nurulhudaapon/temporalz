@@ -14,6 +14,23 @@ export fn abort() noreturn {
     @trap();
 }
 
+/// XSI `strerror_r`, which Rust's std uses for `io::Error` messages. Writes the
+/// WASI errno name (e.g. "NOENT"), or "Unknown error <n>", NUL-terminated.
+export fn strerror_r(errnum: c_int, buf: [*]u8, buflen: usize) c_int {
+    var unknown: [32]u8 = undefined;
+    const msg: []const u8 = msg: {
+        if (errnum >= 0 and errnum <= std.math.maxInt(@typeInfo(wasi.errno_t).@"enum".tag_type)) {
+            if (std.enums.fromInt(wasi.errno_t, errnum)) |e| break :msg @tagName(e);
+        }
+        break :msg std.fmt.bufPrint(&unknown, "Unknown error {d}", .{errnum}) catch unreachable;
+    };
+    if (buflen == 0) return @backingInt(wasi.errno_t.RANGE);
+    const n = @min(msg.len, buflen - 1);
+    @memcpy(buf[0..n], msg[0..n]);
+    buf[n] = 0;
+    return if (n < msg.len) @backingInt(wasi.errno_t.RANGE) else 0;
+}
+
 const min_align: Alignment = .@"16";
 
 const Header = extern struct {

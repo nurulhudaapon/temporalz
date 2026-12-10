@@ -2,7 +2,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 pub const config = @import("targets.zon");
-const manifest = @import("build.zig.zon");
+const manifest = @import("../build.zig.zon");
 
 /// Zig `-Dtarget` triple for the host platform's prebuilt dependency name.
 pub fn depName() []const u8 {

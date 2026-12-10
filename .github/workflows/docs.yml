@@ -30,7 +30,7 @@ jobs:
       - name: Setup Zig
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.18.0-dev.1298+4a0817482
+          version: 0.18.0-dev.1708+99ab0934a
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

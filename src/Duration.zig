@@ -12,7 +12,7 @@ const ZonedDateTime = @import("ZonedDateTime.zig");
 /// See: [Temporal.Duration](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration)
 const Duration = @This();
 
-_inner: *abi.c.Duration,
+inner: *abi.c.Duration,
 
 /// Options for controlling stringification of a Duration.
 pub const ToStringOptions = t.ToStringRoundingOptions;
@@ -164,121 +164,121 @@ fn fromPartialDuration(partial: PartialDuration) !Duration {
 
 /// Check if the time portion of the duration is within valid ranges.
 fn isTimeWithinRange(self: Duration) bool {
-    return abi.c.temporal_Duration_is_time_within_range(self._inner);
+    return abi.c.temporal_Duration_is_time_within_range(self.inner);
 }
 
 /// Returns the number of years in the duration.
 ///
 /// See: [Temporal.Duration.years](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/years)
 pub fn years(self: Duration) i64 {
-    return abi.c.temporal_Duration_years(self._inner);
+    return abi.c.temporal_Duration_years(self.inner);
 }
 
 /// Returns the number of months in the duration.
 ///
 /// See: [Temporal.Duration.months](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/months)
 pub fn months(self: Duration) i64 {
-    return abi.c.temporal_Duration_months(self._inner);
+    return abi.c.temporal_Duration_months(self.inner);
 }
 
 /// Returns the number of weeks in the duration.
 ///
 /// See: [Temporal.Duration.weeks](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/weeks)
 pub fn weeks(self: Duration) i64 {
-    return abi.c.temporal_Duration_weeks(self._inner);
+    return abi.c.temporal_Duration_weeks(self.inner);
 }
 
 /// Returns the number of days in the duration.
 ///
 /// See: [Temporal.Duration.days](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/days)
 pub fn days(self: Duration) i64 {
-    return abi.c.temporal_Duration_days(self._inner);
+    return abi.c.temporal_Duration_days(self.inner);
 }
 
 /// Returns the number of hours in the duration.
 ///
 /// See: [Temporal.Duration.hours](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/hours)
 pub fn hours(self: Duration) i64 {
-    return abi.c.temporal_Duration_hours(self._inner);
+    return abi.c.temporal_Duration_hours(self.inner);
 }
 
 /// Returns the number of minutes in the duration.
 ///
 /// See: [Temporal.Duration.minutes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/minutes)
 pub fn minutes(self: Duration) i64 {
-    return abi.c.temporal_Duration_minutes(self._inner);
+    return abi.c.temporal_Duration_minutes(self.inner);
 }
 
 /// Returns the number of seconds in the duration.
 ///
 /// See: [Temporal.Duration.seconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/seconds)
 pub fn seconds(self: Duration) i64 {
-    return abi.c.temporal_Duration_seconds(self._inner);
+    return abi.c.temporal_Duration_seconds(self.inner);
 }
 
 /// Returns the number of milliseconds in the duration.
 ///
 /// See: [Temporal.Duration.milliseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/milliseconds)
 pub fn milliseconds(self: Duration) i64 {
-    return abi.c.temporal_Duration_milliseconds(self._inner);
+    return abi.c.temporal_Duration_milliseconds(self.inner);
 }
 
 /// Returns the number of microseconds in the duration.
 ///
 /// See: [Temporal.Duration.microseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/microseconds)
 pub fn microseconds(self: Duration) f64 {
-    return abi.c.temporal_Duration_microseconds(self._inner);
+    return abi.c.temporal_Duration_microseconds(self.inner);
 }
 
 /// Returns the number of nanoseconds in the duration.
 ///
 /// See: [Temporal.Duration.nanoseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/nanoseconds)
 pub fn nanoseconds(self: Duration) f64 {
-    return abi.c.temporal_Duration_nanoseconds(self._inner);
+    return abi.c.temporal_Duration_nanoseconds(self.inner);
 }
 
 /// Returns the sign of the duration: positive (1), zero (0), or negative (-1).
 ///
 /// See: [Temporal.Duration.sign](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/sign)
 pub fn sign(self: Duration) Sign {
-    return abi.from.sign(abi.c.temporal_Duration_sign(self._inner));
+    return abi.from.sign(abi.c.temporal_Duration_sign(self.inner));
 }
 
 /// Returns true if the duration is zero (all fields are zero), false otherwise.
 ///
 /// See: [Temporal.Duration.blank](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/blank)
 pub fn blank(self: Duration) bool {
-    return abi.c.temporal_Duration_is_zero(self._inner);
+    return abi.c.temporal_Duration_is_zero(self.inner);
 }
 
 /// Returns a new Duration with the absolute value (all components positive).
 ///
 /// See: [Temporal.Duration.abs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/abs)
 pub fn abs(self: Duration) Duration {
-    const ptr: *abi.c.Duration = abi.c.temporal_Duration_abs(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr: *abi.c.Duration = abi.c.temporal_Duration_abs(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Returns a new Duration with all components negated (sign reversed).
 ///
 /// See: [Temporal.Duration.negated](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/negated)
 pub fn negated(self: Duration) Duration {
-    const ptr: *abi.c.Duration = abi.c.temporal_Duration_negated(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr: *abi.c.Duration = abi.c.temporal_Duration_negated(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Returns a new Duration with the sum of this duration and another (balanced as needed).
 ///
 /// See: [Temporal.Duration.add](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/add)
 pub fn add(self: Duration, other: Duration) !Duration {
-    return wrapDuration(abi.c.temporal_Duration_add(self._inner, other._inner));
+    return wrapDuration(abi.c.temporal_Duration_add(self.inner, other.inner));
 }
 
 /// Returns a new Duration with the difference between this duration and another (balanced as needed).
 ///
 /// See: [Temporal.Duration.subtract](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/subtract)
 pub fn subtract(self: Duration, other: Duration) !Duration {
-    return wrapDuration(abi.c.temporal_Duration_subtract(self._inner, other._inner));
+    return wrapDuration(abi.c.temporal_Duration_subtract(self.inner, other.inner));
 }
 
 /// Returns a new Duration rounded to the given smallest/largest unit and/or balanced.
@@ -286,12 +286,12 @@ pub fn subtract(self: Duration, other: Duration) !Duration {
 /// See: [Temporal.Duration.round](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/round)
 pub fn round(self: Duration, options: RoundingOptions) !Duration {
     const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    return wrapDuration(abi.c.temporal_Duration_round(self._inner, abi.to.durRoundingOpts(options), rel));
+    return wrapDuration(abi.c.temporal_Duration_round(self.inner, abi.to.durRoundingOpts(options), rel));
 }
 
 /// Round the duration with an explicit provider.
 fn roundWithProvider(self: Duration, options: RoundingOptions, relative_to: RelativeTo, provider: *const abi.c.Provider) !Duration {
-    return wrapDuration(abi.c.temporal_Duration_round_with_provider(self._inner, options.toCApi(), relative_to, provider));
+    return wrapDuration(abi.c.temporal_Duration_round_with_provider(self.inner, options.toCApi(), relative_to, provider));
 }
 
 /// Compares two durations, returning -1, 0, or 1 if this duration is shorter, equal, or longer than the other.
@@ -299,13 +299,13 @@ fn roundWithProvider(self: Duration, options: RoundingOptions, relative_to: Rela
 /// See: [Temporal.Duration.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/compare)
 pub fn compare(self: Duration, other: Duration, options: CompareOptions) !i8 {
     const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_compare(self._inner, other._inner, rel);
+    const res = abi.c.temporal_Duration_compare(self.inner, other.inner, rel);
     return try abi.extractResult(res);
 }
 
 /// Compare two durations with an explicit provider.
 fn compareWithProvider(self: Duration, other: Duration, relative_to: RelativeTo, provider: *const abi.c.Provider) !i8 {
-    const res = abi.c.temporal_Duration_compare_with_provider(self._inner, other._inner, relative_to.toCApi(), provider);
+    const res = abi.c.temporal_Duration_compare_with_provider(self.inner, other.inner, relative_to.toCApi(), provider);
     return try abi.extractResult(res);
 }
 
@@ -314,14 +314,14 @@ fn compareWithProvider(self: Duration, other: Duration, relative_to: RelativeTo,
 /// See: [Temporal.Duration.total](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Duration/total)
 pub fn total(self: Duration, options: TotalOptions) !f64 {
     const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_total(self._inner, abi.to.unit(options.unit).?, rel);
+    const res = abi.c.temporal_Duration_total(self.inner, abi.to.unit(options.unit).?, rel);
     return try abi.extractResult(res);
 }
 
 /// Get the total value of the duration with an explicit provider.
 fn totalWithProvider(self: Duration, options: TotalOptions, provider: *const abi.c.Provider) !f64 {
     const rel = if (options.relative_to) |r| abi.to.durRelativeTo(r) else abi.c.RelativeTo{ .date = null, .zoned = null };
-    const res = abi.c.temporal_Duration_total_with_provider(self._inner, options.unit.toCApi(), rel, provider);
+    const res = abi.c.temporal_Duration_total_with_provider(self.inner, options.unit.toCApi(), rel, provider);
     return try abi.extractResult(res);
 }
 
@@ -332,7 +332,7 @@ pub fn toString(self: Duration, allocator: std.mem.Allocator, options: ToStringR
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    const res = abi.c.temporal_Duration_to_string(self._inner, abi.to.strRoundingOpts(options), &write.inner);
+    const res = abi.c.temporal_Duration_to_string(self.inner, abi.to.strRoundingOpts(options), &write.inner);
     try handleVoidResult(res);
 
     return try write.toOwnedSlice();
@@ -383,13 +383,13 @@ pub fn valueOf(self: Duration) !void {
 
 /// Clone the underlying duration.
 fn clone(self: Duration) Duration {
-    const ptr: *abi.c.Duration = abi.c.temporal_Duration_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr: *abi.c.Duration = abi.c.temporal_Duration_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Deinitialize the Duration, freeing underlying resources.
 pub fn deinit(self: Duration) void {
-    abi.c.temporal_Duration_destroy(self._inner);
+    abi.c.temporal_Duration_destroy(self.inner);
 }
 
 inline fn handleVoidResult(res: anytype) !void {
@@ -399,7 +399,7 @@ inline fn handleVoidResult(res: anytype) !void {
 fn wrapDuration(res: anytype) !Duration {
     const ptr = try abi.extractResult(res);
     if (ptr == null) return abi.TemporalError.RangeError;
-    return .{ ._inner = ptr.? };
+    return .{ .inner = ptr.? };
 }
 
 const OptionU8 = abi.c.OptionU8;

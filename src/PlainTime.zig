@@ -11,7 +11,7 @@ const Duration = @import("Duration.zig");
 /// See: [Temporal.PlainTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime)
 const PlainTime = @This();
 
-_inner: *abi.c.PlainTime,
+inner: *abi.c.PlainTime,
 
 // Import types from temporal.zig
 pub const Unit = t.Unit;
@@ -42,7 +42,7 @@ pub const Fields = WithOptions;
 // Helper to wrap PlainTime pointer
 fn wrapPlainTime(result: anytype) !PlainTime {
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return PlainTime{ ._inner = ptr };
+    return PlainTime{ .inner = ptr };
 }
 
 /// Creates a new PlainTime from the given time components.
@@ -72,7 +72,7 @@ pub fn init(
 /// See: [Temporal.PlainTime.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/from)
 pub fn from(info: anytype) !PlainTime {
     const T = @TypeOf(info);
-    if (T == PlainTime) return .{ ._inner = abi.c.temporal_PlainTime_clone(info._inner) orelse return abi.TemporalError.Generic };
+    if (T == PlainTime) return .{ .inner = abi.c.temporal_PlainTime_clone(info.inner) orelse return abi.TemporalError.Generic };
 
     switch (@typeInfo(T)) {
         .pointer => |ptr| {
@@ -104,28 +104,28 @@ fn fromUtf16(utf16: []const u16) !PlainTime {
 ///
 /// See: [Temporal.PlainTime.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/compare)
 pub fn compare(a: PlainTime, b: PlainTime) i8 {
-    return abi.c.temporal_PlainTime_compare(a._inner, b._inner);
+    return abi.c.temporal_PlainTime_compare(a.inner, b.inner);
 }
 
 /// Returns true if this PlainTime is equal to another (same time values).
 ///
 /// See: [Temporal.PlainTime.equals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/equals)
 pub fn equals(self: PlainTime, other: PlainTime) bool {
-    return abi.c.temporal_PlainTime_equals(self._inner, other._inner);
+    return abi.c.temporal_PlainTime_equals(self.inner, other.inner);
 }
 
 /// Returns a new PlainTime moved forward by the given duration, wrapping around the clock if necessary.
 ///
 /// See: [Temporal.PlainTime.add](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/add)
 pub fn add(self: PlainTime, duration: Duration) !PlainTime {
-    return wrapPlainTime(abi.c.temporal_PlainTime_add(self._inner, duration._inner));
+    return wrapPlainTime(abi.c.temporal_PlainTime_add(self.inner, duration.inner));
 }
 
 /// Returns a new PlainTime moved backward by the given duration, wrapping around the clock if necessary.
 ///
 /// See: [Temporal.PlainTime.subtract](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/subtract)
 pub fn subtract(self: PlainTime, duration: Duration) !PlainTime {
-    return wrapPlainTime(abi.c.temporal_PlainTime_subtract(self._inner, duration._inner));
+    return wrapPlainTime(abi.c.temporal_PlainTime_subtract(self.inner, duration.inner));
 }
 
 /// Returns the duration from this PlainTime to another.
@@ -133,9 +133,9 @@ pub fn subtract(self: PlainTime, duration: Duration) !PlainTime {
 /// See: [Temporal.PlainTime.until](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/until)
 pub fn until(self: PlainTime, other: PlainTime, options: DifferenceSettings) !Duration {
     const settings = abi.to.diffsettings(options);
-    const result = abi.c.temporal_PlainTime_until(self._inner, other._inner, settings);
+    const result = abi.c.temporal_PlainTime_until(self.inner, other.inner, settings);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns the duration from another PlainTime to this one.
@@ -143,9 +143,9 @@ pub fn until(self: PlainTime, other: PlainTime, options: DifferenceSettings) !Du
 /// See: [Temporal.PlainTime.since](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/since)
 pub fn since(self: PlainTime, other: PlainTime, options: DifferenceSettings) !Duration {
     const settings = abi.to.diffsettings(options);
-    const result = abi.c.temporal_PlainTime_since(self._inner, other._inner, settings);
+    const result = abi.c.temporal_PlainTime_since(self.inner, other.inner, settings);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 // Rounding
@@ -153,7 +153,7 @@ pub fn since(self: PlainTime, other: PlainTime, options: DifferenceSettings) !Du
 ///
 /// See: [Temporal.PlainTime.round](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/round)
 pub fn round(self: PlainTime, options: RoundOptions) !PlainTime {
-    return wrapPlainTime(abi.c.temporal_PlainTime_round(self._inner, abi.to.roundingOpts(options)));
+    return wrapPlainTime(abi.c.temporal_PlainTime_round(self.inner, abi.to.roundingOpts(options)));
 }
 
 // Property accessors
@@ -161,42 +161,42 @@ pub fn round(self: PlainTime, options: RoundOptions) !PlainTime {
 ///
 /// See: [Temporal.PlainTime.hour](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/hour)
 pub fn hour(self: PlainTime) u8 {
-    return abi.c.temporal_PlainTime_hour(self._inner);
+    return abi.c.temporal_PlainTime_hour(self.inner);
 }
 
 /// Returns the minute component of this time (0-59).
 ///
 /// See: [Temporal.PlainTime.minute](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/minute)
 pub fn minute(self: PlainTime) u8 {
-    return abi.c.temporal_PlainTime_minute(self._inner);
+    return abi.c.temporal_PlainTime_minute(self.inner);
 }
 
 /// Returns the second component of this time (0-59).
 ///
 /// See: [Temporal.PlainTime.second](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/second)
 pub fn second(self: PlainTime) u8 {
-    return abi.c.temporal_PlainTime_second(self._inner);
+    return abi.c.temporal_PlainTime_second(self.inner);
 }
 
 /// Returns the millisecond component of this time (0-999).
 ///
 /// See: [Temporal.PlainTime.millisecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/millisecond)
 pub fn millisecond(self: PlainTime) u16 {
-    return abi.c.temporal_PlainTime_millisecond(self._inner);
+    return abi.c.temporal_PlainTime_millisecond(self.inner);
 }
 
 /// Returns the microsecond component of this time (0-999).
 ///
 /// See: [Temporal.PlainTime.microsecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/microsecond)
 pub fn microsecond(self: PlainTime) u16 {
-    return abi.c.temporal_PlainTime_microsecond(self._inner);
+    return abi.c.temporal_PlainTime_microsecond(self.inner);
 }
 
 /// Returns the nanosecond component of this time (0-999).
 ///
 /// See: [Temporal.PlainTime.nanosecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/nanosecond)
 pub fn nanosecond(self: PlainTime) u16 {
-    return abi.c.temporal_PlainTime_nanosecond(self._inner);
+    return abi.c.temporal_PlainTime_nanosecond(self.inner);
 }
 
 // Modification
@@ -205,7 +205,7 @@ pub fn nanosecond(self: PlainTime) u16 {
 /// See: [Temporal.PlainTime.with](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime/with)
 pub fn with(self: PlainTime, options: WithOptions) !PlainTime {
     return wrapPlainTime(abi.c.temporal_PlainTime_with(
-        self._inner,
+        self.inner,
         abi.toPartialTime(options),
         abi.toOverflowOption(options.overflow orelse .constrain),
     ));
@@ -228,7 +228,7 @@ pub fn toStringWithOptions(self: PlainTime, allocator: std.mem.Allocator, option
     defer write.deinit();
 
     const result = abi.c.temporal_PlainTime_to_ixdtf_string(
-        self._inner,
+        self.inner,
         rounding_opts,
         &write.inner,
     );
@@ -263,13 +263,13 @@ pub fn valueOf(self: PlainTime) !void {
 }
 
 fn clone(self: PlainTime) PlainTime {
-    const ptr = abi.c.temporal_PlainTime_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_PlainTime_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Frees resources associated with this PlainTime.
 pub fn deinit(self: PlainTime) void {
-    abi.c.temporal_PlainTime_destroy(self._inner);
+    abi.c.temporal_PlainTime_destroy(self.inner);
 }
 
 test init {

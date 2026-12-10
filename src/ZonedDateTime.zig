@@ -10,7 +10,7 @@ const Duration = @import("Duration.zig");
 
 const ZonedDateTime = @This();
 
-_inner: *abi.c.ZonedDateTime,
+inner: *abi.c.ZonedDateTime,
 
 /// The unit of time used for rounding and difference calculations.
 pub const Unit = t.Unit;
@@ -185,7 +185,7 @@ pub fn from(info: anytype, time_zone: ?TimeZone, disambiguation: Disambiguation,
             if (!partial.timezone.is_ok) {
                 // The spec requires a time zone; temporal_capi would otherwise silently default one.
                 const tz = time_zone orelse return abi.TemporalError.TypeError;
-                partial.timezone = abi.toOption(abi.c.TimeZone_option, tz._inner);
+                partial.timezone = abi.toOption(abi.c.TimeZone_option, tz.inner);
             }
             return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_from_partial(
                 partial,
@@ -203,7 +203,7 @@ pub fn from(info: anytype, time_zone: ?TimeZone, disambiguation: Disambiguation,
 ///
 /// See: [Temporal.ZonedDateTime.compare](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/compare)
 pub fn compare(a: ZonedDateTime, b: ZonedDateTime) i8 {
-    return abi.c.temporal_ZonedDateTime_compare_instant(a._inner, b._inner);
+    return abi.c.temporal_ZonedDateTime_compare_instant(a.inner, b.inner);
 }
 
 /// Returns a new ZonedDateTime moved forward by the given duration.
@@ -215,14 +215,14 @@ pub fn add(self: ZonedDateTime, duration: Duration) !ZonedDateTime {
 
 /// Returns a new ZonedDateTime moved forward by the given duration, with options.
 pub fn addWithOptions(self: ZonedDateTime, duration: Duration, options: ArithmeticOptions) !ZonedDateTime {
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_add(self._inner, duration._inner, abi.toOverflowOption(options.overflow)));
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_add(self.inner, duration.inner, abi.toOverflowOption(options.overflow)));
 }
 
 /// Returns true if this ZonedDateTime is equal to another (same instant, time zone, and calendar).
 ///
 /// See: [Temporal.ZonedDateTime.equals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/equals)
 pub fn equals(self: ZonedDateTime, other: ZonedDateTime) bool {
-    return abi.c.temporal_ZonedDateTime_equals(self._inner, other._inner);
+    return abi.c.temporal_ZonedDateTime_equals(self.inner, other.inner);
 }
 
 /// Returns the first instant after or before this instant at which the time zone's UTC offset changes, or null if none.
@@ -233,10 +233,10 @@ pub fn getTimeZoneTransition(self: ZonedDateTime, direction: enum { next, previo
         .next => abi.c.TransitionDirection_Next,
         .previous => abi.c.TransitionDirection_Previous,
     };
-    const result = abi.c.temporal_ZonedDateTime_get_time_zone_transition(self._inner, @intCast(dir));
+    const result = abi.c.temporal_ZonedDateTime_get_time_zone_transition(self.inner, @intCast(dir));
     const maybe_ptr = try abi.extractResult(result);
     if (maybe_ptr) |ptr| {
-        return .{ ._inner = ptr };
+        return .{ .inner = ptr };
     }
     return null;
 }
@@ -245,23 +245,23 @@ pub fn getTimeZoneTransition(self: ZonedDateTime, direction: enum { next, previo
 ///
 /// See: [Temporal.ZonedDateTime.round](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/round)
 pub fn round(self: ZonedDateTime, options: RoundOptions) !ZonedDateTime {
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_round(self._inner, abi.to.roundingOpts(options)));
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_round(self.inner, abi.to.roundingOpts(options)));
 }
 
 /// Returns the duration from another ZonedDateTime to this one.
 ///
 /// See: [Temporal.ZonedDateTime.since](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/since)
 pub fn since(self: ZonedDateTime, other: ZonedDateTime, settings: DifferenceSettings) !Duration {
-    const ptr = try abi.extractResult(abi.c.temporal_ZonedDateTime_since(self._inner, other._inner, abi.to.diffsettings(settings)));
+    const ptr = try abi.extractResult(abi.c.temporal_ZonedDateTime_since(self.inner, other.inner, abi.to.diffsettings(settings)));
     if (ptr == null) return error.TemporalError;
-    return .{ ._inner = ptr.? };
+    return .{ .inner = ptr.? };
 }
 
 /// Returns a ZonedDateTime representing the start of the day in the time zone.
 ///
 /// See: [Temporal.ZonedDateTime.startOfDay](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/startOfDay)
 pub fn startOfDay(self: ZonedDateTime) !ZonedDateTime {
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_start_of_day(self._inner));
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_start_of_day(self.inner));
 }
 
 /// Returns a new ZonedDateTime moved backward by the given duration.
@@ -273,15 +273,15 @@ pub fn subtract(self: ZonedDateTime, duration: Duration) !ZonedDateTime {
 
 /// Returns a new ZonedDateTime moved backward by the given duration, with options.
 pub fn subtractWithOptions(self: ZonedDateTime, duration: Duration, options: ArithmeticOptions) !ZonedDateTime {
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_subtract(self._inner, duration._inner, abi.toOverflowOption(options.overflow)));
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_subtract(self.inner, duration.inner, abi.toOverflowOption(options.overflow)));
 }
 
 /// Returns a new Instant representing the same instant as this ZonedDateTime.
 ///
 /// See: [Temporal.ZonedDateTime.toInstant](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/toInstant)
 pub fn toInstant(self: ZonedDateTime) !Instant {
-    const instant_ptr = abi.c.temporal_ZonedDateTime_to_instant(self._inner) orelse return error.TemporalError;
-    return .{ ._inner = instant_ptr };
+    const instant_ptr = abi.c.temporal_ZonedDateTime_to_instant(self.inner) orelse return error.TemporalError;
+    return .{ .inner = instant_ptr };
 }
 
 /// Returns a string representing this ZonedDateTime in RFC 9557 format (ISO 8601 with time zone).
@@ -302,24 +302,24 @@ pub fn toLocaleString(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.toPlainDate](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/toPlainDate)
 pub fn toPlainDate(self: ZonedDateTime) !PlainDate {
-    const ptr = abi.c.temporal_ZonedDateTime_to_plain_date(self._inner) orelse return error.TemporalError;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_ZonedDateTime_to_plain_date(self.inner) orelse return error.TemporalError;
+    return .{ .inner = ptr };
 }
 
 /// Returns a PlainDateTime representing the date and time portions of this ZonedDateTime.
 ///
 /// See: [Temporal.ZonedDateTime.toPlainDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/toPlainDateTime)
 pub fn toPlainDateTime(self: ZonedDateTime) !PlainDateTime {
-    const ptr = abi.c.temporal_ZonedDateTime_to_plain_datetime(self._inner) orelse return error.TemporalError;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_ZonedDateTime_to_plain_datetime(self.inner) orelse return error.TemporalError;
+    return .{ .inner = ptr };
 }
 
 /// Returns a PlainTime representing the time portion of this ZonedDateTime.
 ///
 /// See: [Temporal.ZonedDateTime.toPlainTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/toPlainTime)
 pub fn toPlainTime(self: ZonedDateTime) !PlainTime {
-    const ptr = abi.c.temporal_ZonedDateTime_to_plain_time(self._inner) orelse return error.TemporalError;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_ZonedDateTime_to_plain_time(self.inner) orelse return error.TemporalError;
+    return .{ .inner = ptr };
 }
 
 /// Returns a string representing this ZonedDateTime in RFC 9557 format, with options for formatting.
@@ -330,7 +330,7 @@ pub fn toString(self: ZonedDateTime, allocator: std.mem.Allocator, opts: ToStrin
     defer write.deinit();
 
     const result = abi.c.temporal_ZonedDateTime_to_ixdtf_string(
-        self._inner,
+        self.inner,
         abi.to.displayOffset(opts.offset_display),
         abi.to.toDisplayTimeZone(opts.time_zone_name),
         abi.to.calendarDisplay(opts.calendar_display),
@@ -346,9 +346,9 @@ pub fn toString(self: ZonedDateTime, allocator: std.mem.Allocator, opts: ToStrin
 ///
 /// See: [Temporal.ZonedDateTime.until](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/until)
 pub fn until(self: ZonedDateTime, other: ZonedDateTime, settings: DifferenceSettings) !Duration {
-    const ptr = try abi.extractResult(abi.c.temporal_ZonedDateTime_until(self._inner, other._inner, abi.to.diffsettings(settings)));
+    const ptr = try abi.extractResult(abi.c.temporal_ZonedDateTime_until(self.inner, other.inner, abi.to.diffsettings(settings)));
     if (ptr == null) return error.TemporalError;
-    return .{ ._inner = ptr.? };
+    return .{ .inner = ptr.? };
 }
 
 /// Throws an error; valueOf() is not supported for ZonedDateTime.
@@ -370,7 +370,7 @@ pub fn with(self: ZonedDateTime, allocator: std.mem.Allocator, fields: anytype) 
     const overflow = abi.toOverflowOption(abi.enumField(Overflow, fields, "overflow") orelse .constrain);
 
     return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with(
-        self._inner,
+        self.inner,
         partial,
         disambiguation,
         offset_option,
@@ -385,24 +385,24 @@ pub fn withCalendar(self: ZonedDateTime, calendar: []const u8) !ZonedDateTime {
     const cal_view = abi.toDiplomatStringView(calendar);
     const cal_result = abi.c.temporal_AnyCalendarKind_parse_temporal_calendar_string(cal_view);
     const cal_kind = try abi.extractResult(cal_result);
-    const ptr = abi.c.temporal_ZonedDateTime_with_calendar(self._inner, cal_kind);
+    const ptr = abi.c.temporal_ZonedDateTime_with_calendar(self.inner, cal_kind);
     if (ptr == null) return error.TemporalError;
-    return .{ ._inner = ptr.? };
+    return .{ .inner = ptr.? };
 }
 
 /// Returns a new ZonedDateTime with the time part replaced by the new time.
 ///
 /// See: [Temporal.ZonedDateTime.withPlainTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/withPlainTime)
 pub fn withPlainTime(self: ZonedDateTime, time: ?PlainTime) !ZonedDateTime {
-    const time_ptr = if (time) |tt| tt._inner else null;
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with_plain_time(self._inner, time_ptr));
+    const time_ptr = if (time) |tt| tt.inner else null;
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with_plain_time(self.inner, time_ptr));
 }
 
 /// Returns a new ZonedDateTime representing the same instant in a new time zone.
 ///
 /// See: [Temporal.ZonedDateTime.withTimeZone](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/withTimeZone)
 pub fn withTimeZone(self: ZonedDateTime, time_zone: TimeZone) !ZonedDateTime {
-    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with_timezone(self._inner, abi.to.toTimeZone(time_zone)));
+    return wrapZonedDateTime(abi.c.temporal_ZonedDateTime_with_timezone(self.inner, abi.to.toTimeZone(time_zone)));
 }
 
 // Property accessors
@@ -410,7 +410,7 @@ pub fn withTimeZone(self: ZonedDateTime, time_zone: TimeZone) !ZonedDateTime {
 ///
 /// See: [Temporal.ZonedDateTime.calendarId](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/calendarId)
 pub fn calendarId(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
-    const calendar_ptr = abi.c.temporal_ZonedDateTime_calendar(self._inner) orelse return error.TemporalError;
+    const calendar_ptr = abi.c.temporal_ZonedDateTime_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
     return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
 }
@@ -419,56 +419,56 @@ pub fn calendarId(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.day](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/day)
 pub fn day(self: ZonedDateTime) u8 {
-    return abi.c.temporal_ZonedDateTime_day(self._inner);
+    return abi.c.temporal_ZonedDateTime_day(self.inner);
 }
 
 /// Returns the 1-based day index in the week of this date.
 ///
 /// See: [Temporal.ZonedDateTime.dayOfWeek](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/dayOfWeek)
 pub fn dayOfWeek(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_day_of_week(self._inner);
+    return abi.c.temporal_ZonedDateTime_day_of_week(self.inner);
 }
 
 /// Returns the 1-based day index in the year of this date.
 ///
 /// See: [Temporal.ZonedDateTime.dayOfYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/dayOfYear)
 pub fn dayOfYear(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_day_of_year(self._inner);
+    return abi.c.temporal_ZonedDateTime_day_of_year(self.inner);
 }
 
 /// Returns the number of days in the month of this date.
 ///
 /// See: [Temporal.ZonedDateTime.daysInMonth](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/daysInMonth)
 pub fn daysInMonth(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_days_in_month(self._inner);
+    return abi.c.temporal_ZonedDateTime_days_in_month(self.inner);
 }
 
 /// Returns the number of days in the week of this date.
 ///
 /// See: [Temporal.ZonedDateTime.daysInWeek](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/daysInWeek)
 pub fn daysInWeek(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_days_in_week(self._inner);
+    return abi.c.temporal_ZonedDateTime_days_in_week(self.inner);
 }
 
 /// Returns the number of days in the year of this date.
 ///
 /// See: [Temporal.ZonedDateTime.daysInYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/daysInYear)
 pub fn daysInYear(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_days_in_year(self._inner);
+    return abi.c.temporal_ZonedDateTime_days_in_year(self.inner);
 }
 
 /// Returns the number of milliseconds since the Unix epoch to this instant.
 ///
 /// See: [Temporal.ZonedDateTime.epochMilliseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/epochMilliseconds)
 pub fn epochMilliseconds(self: ZonedDateTime) i64 {
-    return abi.c.temporal_ZonedDateTime_epoch_milliseconds(self._inner);
+    return abi.c.temporal_ZonedDateTime_epoch_milliseconds(self.inner);
 }
 
 /// Returns the number of nanoseconds since the Unix epoch to this instant.
 ///
 /// See: [Temporal.ZonedDateTime.epochNanoseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/epochNanoseconds)
 pub fn epochNanoseconds(self: ZonedDateTime) i128 {
-    const parts = abi.c.temporal_ZonedDateTime_epoch_nanoseconds(self._inner);
+    const parts = abi.c.temporal_ZonedDateTime_epoch_nanoseconds(self.inner);
     return abi.fromI128Nanoseconds(parts);
 }
 
@@ -478,7 +478,7 @@ pub fn epochNanoseconds(self: ZonedDateTime) i128 {
 pub fn era(self: ZonedDateTime, allocator: std.mem.Allocator) !?[]u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
-    abi.c.temporal_ZonedDateTime_era(self._inner, &write.inner);
+    abi.c.temporal_ZonedDateTime_era(self.inner, &write.inner);
     const result = try write.toOwnedSlice();
     if (result.len == 0) {
         allocator.free(result);
@@ -491,7 +491,7 @@ pub fn era(self: ZonedDateTime, allocator: std.mem.Allocator) !?[]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.eraYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/eraYear)
 pub fn eraYear(self: ZonedDateTime) ?i32 {
-    const result = abi.c.temporal_ZonedDateTime_era_year(self._inner);
+    const result = abi.c.temporal_ZonedDateTime_era_year(self.inner);
     return abi.fromOption(result);
 }
 
@@ -499,14 +499,14 @@ pub fn eraYear(self: ZonedDateTime) ?i32 {
 ///
 /// See: [Temporal.ZonedDateTime.hour](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/hour)
 pub fn hour(self: ZonedDateTime) u8 {
-    return abi.c.temporal_ZonedDateTime_hour(self._inner);
+    return abi.c.temporal_ZonedDateTime_hour(self.inner);
 }
 
 /// Returns the number of hours in the day of this date in the time zone.
 ///
 /// See: [Temporal.ZonedDateTime.hoursInDay](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/hoursInDay)
 pub fn hoursInDay(self: ZonedDateTime) !f64 {
-    const result = abi.c.temporal_ZonedDateTime_hours_in_day(self._inner);
+    const result = abi.c.temporal_ZonedDateTime_hours_in_day(self.inner);
     return try abi.extractResult(result);
 }
 
@@ -514,35 +514,35 @@ pub fn hoursInDay(self: ZonedDateTime) !f64 {
 ///
 /// See: [Temporal.ZonedDateTime.inLeapYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/inLeapYear)
 pub fn inLeapYear(self: ZonedDateTime) bool {
-    return abi.c.temporal_ZonedDateTime_in_leap_year(self._inner);
+    return abi.c.temporal_ZonedDateTime_in_leap_year(self.inner);
 }
 
 /// Returns the microsecond component of this time (0-999).
 ///
 /// See: [Temporal.ZonedDateTime.microsecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/microsecond)
 pub fn microsecond(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_microsecond(self._inner);
+    return abi.c.temporal_ZonedDateTime_microsecond(self.inner);
 }
 
 /// Returns the millisecond component of this time (0-999).
 ///
 /// See: [Temporal.ZonedDateTime.millisecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/millisecond)
 pub fn millisecond(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_millisecond(self._inner);
+    return abi.c.temporal_ZonedDateTime_millisecond(self.inner);
 }
 
 /// Returns the minute component of this time (0-59).
 ///
 /// See: [Temporal.ZonedDateTime.minute](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/minute)
 pub fn minute(self: ZonedDateTime) u8 {
-    return abi.c.temporal_ZonedDateTime_minute(self._inner);
+    return abi.c.temporal_ZonedDateTime_minute(self.inner);
 }
 
 /// Returns the 1-based month index in the year of this date.
 ///
 /// See: [Temporal.ZonedDateTime.month](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/month)
 pub fn month(self: ZonedDateTime) u8 {
-    return abi.c.temporal_ZonedDateTime_month(self._inner);
+    return abi.c.temporal_ZonedDateTime_month(self.inner);
 }
 
 /// Returns the calendar-specific string representing the month of this date.
@@ -551,7 +551,7 @@ pub fn month(self: ZonedDateTime) u8 {
 pub fn monthCode(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
-    abi.c.temporal_ZonedDateTime_month_code(self._inner, &write.inner);
+    abi.c.temporal_ZonedDateTime_month_code(self.inner, &write.inner);
     return try write.toOwnedSlice();
 }
 
@@ -559,14 +559,14 @@ pub fn monthCode(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.monthsInYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/monthsInYear)
 pub fn monthsInYear(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_months_in_year(self._inner);
+    return abi.c.temporal_ZonedDateTime_months_in_year(self.inner);
 }
 
 /// Returns the nanosecond component of this time (0-999).
 ///
 /// See: [Temporal.ZonedDateTime.nanosecond](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/nanosecond)
 pub fn nanosecond(self: ZonedDateTime) u16 {
-    return abi.c.temporal_ZonedDateTime_nanosecond(self._inner);
+    return abi.c.temporal_ZonedDateTime_nanosecond(self.inner);
 }
 
 /// Returns the offset used to interpret the internal instant, as a string (±HH:mm).
@@ -575,7 +575,7 @@ pub fn nanosecond(self: ZonedDateTime) u16 {
 pub fn offset(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
-    const res = abi.c.temporal_ZonedDateTime_offset(self._inner, &write.inner);
+    const res = abi.c.temporal_ZonedDateTime_offset(self.inner, &write.inner);
     _ = try abi.extractResult(res);
     return try write.toOwnedSlice();
 }
@@ -584,21 +584,21 @@ pub fn offset(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.offsetNanoseconds](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/offsetNanoseconds)
 pub fn offsetNanoseconds(self: ZonedDateTime) i64 {
-    return abi.c.temporal_ZonedDateTime_offset_nanoseconds(self._inner);
+    return abi.c.temporal_ZonedDateTime_offset_nanoseconds(self.inner);
 }
 
 /// Returns the second component of this time (0-59).
 ///
 /// See: [Temporal.ZonedDateTime.second](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/second)
 pub fn second(self: ZonedDateTime) u8 {
-    return abi.c.temporal_ZonedDateTime_second(self._inner);
+    return abi.c.temporal_ZonedDateTime_second(self.inner);
 }
 
 /// Returns the time zone identifier used to interpret the internal instant.
 ///
 /// See: [Temporal.ZonedDateTime.timeZoneId](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/timeZoneId)
 pub fn timeZoneId(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
-    const tz = abi.c.temporal_ZonedDateTime_timezone(self._inner);
+    const tz = abi.c.temporal_ZonedDateTime_timezone(self.inner);
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
@@ -611,7 +611,7 @@ pub fn timeZoneId(self: ZonedDateTime, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.ZonedDateTime.weekOfYear](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/weekOfYear)
 pub fn weekOfYear(self: ZonedDateTime) ?u8 {
-    const result = abi.c.temporal_ZonedDateTime_week_of_year(self._inner);
+    const result = abi.c.temporal_ZonedDateTime_week_of_year(self.inner);
     return abi.fromOption(result);
 }
 
@@ -619,32 +619,32 @@ pub fn weekOfYear(self: ZonedDateTime) ?u8 {
 ///
 /// See: [Temporal.ZonedDateTime.year](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/year)
 pub fn year(self: ZonedDateTime) i32 {
-    return abi.c.temporal_ZonedDateTime_year(self._inner);
+    return abi.c.temporal_ZonedDateTime_year(self.inner);
 }
 
 /// Returns the year to be paired with the weekOfYear of this date, or null if not defined.
 ///
 /// See: [Temporal.ZonedDateTime.yearOfWeek](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime/yearOfWeek)
 pub fn yearOfWeek(self: ZonedDateTime) ?i32 {
-    const result = abi.c.temporal_ZonedDateTime_year_of_week(self._inner);
+    const result = abi.c.temporal_ZonedDateTime_year_of_week(self.inner);
     return abi.fromOption(result);
 }
 
 /// Returns a clone of this ZonedDateTime instance.
 pub fn clone(self: ZonedDateTime) ZonedDateTime {
-    const ptr = abi.c.temporal_ZonedDateTime_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_ZonedDateTime_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Frees the resources associated with this ZonedDateTime instance.
 pub fn deinit(self: ZonedDateTime) void {
-    abi.c.temporal_ZonedDateTime_destroy(self._inner);
+    abi.c.temporal_ZonedDateTime_destroy(self.inner);
 }
 
 /// Helper function to wrap a C API result into a ZonedDateTime
 fn wrapZonedDateTime(result: anytype) !ZonedDateTime {
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 test init {
@@ -740,7 +740,7 @@ test toPlainTime {
     defer zdt.deinit();
 
     const pt = try zdt.toPlainTime();
-    defer abi.c.temporal_PlainTime_destroy(pt._inner);
+    defer abi.c.temporal_PlainTime_destroy(pt.inner);
 
     try std.testing.expectEqual(@as(u8, 0), pt.hour());
     try std.testing.expectEqual(@as(u8, 0), pt.minute());

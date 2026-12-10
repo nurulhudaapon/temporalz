@@ -11,7 +11,7 @@ const PlainDate = @import("PlainDate.zig");
 /// See: [Temporal.PlainMonthDay](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay)
 const PlainMonthDay = @This();
 
-_inner: *abi.c.PlainMonthDay,
+inner: *abi.c.PlainMonthDay,
 
 // Type definitions for API compatibility
 pub const CalendarDisplay = enum {
@@ -58,7 +58,7 @@ pub const Fields = struct {
 fn wrapPlainMonthDay(result: anytype) !PlainMonthDay {
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
 
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Creates a new PlainMonthDay from the given month, day, and optional calendar.
@@ -120,7 +120,7 @@ fn fromUtf16(utf16: []const u16) !PlainMonthDay {
 ///
 /// See: [Temporal.PlainMonthDay.equals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/equals)
 pub fn equals(self: PlainMonthDay, other: PlainMonthDay) bool {
-    return abi.c.temporal_PlainMonthDay_equals(self._inner, other._inner);
+    return abi.c.temporal_PlainMonthDay_equals(self.inner, other.inner);
 }
 
 // Property accessors
@@ -128,7 +128,7 @@ pub fn equals(self: PlainMonthDay, other: PlainMonthDay) bool {
 ///
 /// See: [Temporal.PlainMonthDay.calendarId](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/calendarId)
 pub fn calendarId(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
-    const calendar_ptr = abi.c.temporal_PlainMonthDay_calendar(self._inner) orelse return error.TemporalError;
+    const calendar_ptr = abi.c.temporal_PlainMonthDay_calendar(self.inner) orelse return error.TemporalError;
     const cal_id_view = abi.c.temporal_Calendar_identifier(calendar_ptr);
     return try allocator.dupe(u8, cal_id_view.data[0..cal_id_view.len]);
 }
@@ -137,14 +137,14 @@ pub fn calendarId(self: PlainMonthDay, allocator: std.mem.Allocator) ![]u8 {
 ///
 /// See: [Temporal.PlainMonthDay.day](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/day)
 pub fn day(self: PlainMonthDay) u8 {
-    return abi.c.temporal_PlainMonthDay_day(self._inner);
+    return abi.c.temporal_PlainMonthDay_day(self.inner);
 }
 
 /// Returns the 1-based month index of this month-day.
 ///
 /// See: [Temporal.PlainMonthDay.monthCode](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/monthCode)
 pub fn month(self: PlainMonthDay) u8 {
-    return abi.c.temporal_PlainMonthDay_month(self._inner);
+    return abi.c.temporal_PlainMonthDay_month(self.inner);
 }
 
 /// Returns the calendar-specific string representing the month of this date.
@@ -154,13 +154,13 @@ pub fn monthCode(self: PlainMonthDay, allocator: std.mem.Allocator) ![]const u8 
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    abi.c.temporal_PlainMonthDay_month_code(self._inner, &write.inner);
+    abi.c.temporal_PlainMonthDay_month_code(self.inner, &write.inner);
     return try write.toOwnedSlice();
 }
 
 /// Returns the reference year used to interpret this month-day in its calendar.
 pub fn referenceYear(self: PlainMonthDay) i32 {
-    return abi.c.temporal_PlainMonthDay_reference_year(self._inner);
+    return abi.c.temporal_PlainMonthDay_reference_year(self.inner);
 }
 
 // Modification
@@ -169,7 +169,7 @@ pub fn referenceYear(self: PlainMonthDay) i32 {
 /// See: [Temporal.PlainMonthDay.with](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainMonthDay/with)
 pub fn with(self: PlainMonthDay, options: WithOptions) !PlainMonthDay {
     return wrapPlainMonthDay(abi.c.temporal_PlainMonthDay_with(
-        self._inner,
+        self.inner,
         try abi.toPartialDate(options),
         abi.toOverflowOption(options.overflow orelse .constrain),
     ));
@@ -195,10 +195,10 @@ pub fn toPlainDate(self: PlainMonthDay, year: i32) !PlainDate {
         },
     };
 
-    const result = abi.c.temporal_PlainMonthDay_to_plain_date(self._inner, partial_date);
+    const result = abi.c.temporal_PlainMonthDay_to_plain_date(self.inner, partial_date);
     const ptr = (try abi.extractResult(result)) orelse return abi.TemporalError.Generic;
 
-    return PlainDate{ ._inner = ptr };
+    return PlainDate{ .inner = ptr };
 }
 
 // String conversions
@@ -217,7 +217,7 @@ pub fn toStringWithOptions(self: PlainMonthDay, allocator: std.mem.Allocator, op
     defer write.deinit();
 
     const display = abi.to.calendarDisplay(options.calendar_display orelse .auto);
-    abi.c.temporal_PlainMonthDay_to_ixdtf_string(self._inner, display, &write.inner);
+    abi.c.temporal_PlainMonthDay_to_ixdtf_string(self.inner, display, &write.inner);
 
     return try write.toOwnedSlice();
 }
@@ -245,13 +245,13 @@ pub fn valueOf(self: PlainMonthDay) !void {
 }
 
 fn clone(self: PlainMonthDay) PlainMonthDay {
-    const ptr = abi.c.temporal_PlainMonthDay_clone(self._inner) orelse unreachable;
-    return .{ ._inner = ptr };
+    const ptr = abi.c.temporal_PlainMonthDay_clone(self.inner) orelse unreachable;
+    return .{ .inner = ptr };
 }
 
 /// Frees resources associated with this PlainMonthDay.
 pub fn deinit(self: PlainMonthDay) void {
-    abi.c.temporal_PlainMonthDay_destroy(self._inner);
+    abi.c.temporal_PlainMonthDay_destroy(self.inner);
 }
 
 test init {

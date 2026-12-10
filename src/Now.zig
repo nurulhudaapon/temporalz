@@ -51,7 +51,7 @@ pub fn plainDateISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like: ?[
         abi.toI128Nanoseconds(now.epochNanoseconds()),
         abi.to.toTimeZone(time_zone),
     ))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns the current date and time as a [`Temporal.PlainDateTime`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime) object, in the ISO 8601 calendar and the specified time zone.
@@ -68,7 +68,7 @@ pub fn plainDateTimeISO(allocator: std.mem.Allocator, io: std.Io, time_zone_like
         abi.toI128Nanoseconds(now.epochNanoseconds()),
         abi.to.toTimeZone(time_zone),
     ))) orelse return abi.TemporalError.Generic;
-    return .{ ._inner = ptr };
+    return .{ .inner = ptr };
 }
 
 /// Returns the current time as a [`Temporal.PlainTime`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainTime) object, in the specified time zone.
@@ -92,7 +92,7 @@ pub fn timeZoneId(allocator: std.mem.Allocator, io: std.Io) ![]const u8 {
     var write = abi.DiplomatWrite.init(allocator);
     defer write.deinit();
 
-    abi.c.temporal_TimeZone_identifier(time_zone._inner, &write.inner);
+    abi.c.temporal_TimeZone_identifier(time_zone.inner, &write.inner);
     return try write.toOwnedSlice();
 }
 
